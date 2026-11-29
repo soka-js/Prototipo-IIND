@@ -27,7 +27,7 @@ Los datos vienen **dentro del modelo**: no hay que configurar ningún origen ni 
 
 **Sin Power BI:** abrir `powerbi/vista_previa.html` en el navegador. Son las mismas 3 páginas, con el mismo selector, y cada cifra se calcula con la misma definición que la medida del mismo nombre. Si una cifra de Power BI no coincide con la vista previa, la medida quedó mal.
 
-> El proyecto se genera con código y no se ha abierto todavía en Power BI Desktop. Si una página sale con un visual roto, se arregla en el panel de campos con lo que dice la sección 3. Si no abre, está el plan B (sección 6).
+> El proyecto se genera con código y se abrió en Power BI Desktop el 2026-10-31 (ajustes en `CAMBIOS.md`). Si en otra versión de Power BI una página sale con un visual roto, se arregla en el panel de campos con lo que dice la sección 3. Si no abre, está el plan B (sección 6).
 
 ## 2. Qué dice cada página
 

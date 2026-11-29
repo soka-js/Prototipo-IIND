@@ -49,9 +49,28 @@ def generado():
 def test_export_is_reproducible():
     """Como train_motor.py --check: lo que está en powerbi/ es exactamente lo que genera el exportador hoy."""
     todo = ex.archivos(verbose=False)
-    distintos = [n for n, t in todo.items() if not (PBI / n).exists() or (PBI / n).read_text(encoding="utf-8") != t]
+    distintos = [n for n, t in todo.items()
+                 if not (PBI / n).exists() or not ex.iguales(n, (PBI / n).read_text(encoding="utf-8"), t)]
     assert not distintos, f"correr python scripts/exportar_powerbi.py: {distintos}"
     assert not ex.en_disco() - set(todo), "quedan archivos de un dashboard anterior en powerbi/"
+
+
+def test_check_ignores_how_zlib_compresses_the_same_data():
+    """Otra zlib (por ejemplo zlib-ng) comprime los mismos datos con otros bytes: --check los compara descomprimidos."""
+    import base64
+    import zlib
+
+    def linea(datos: bytes, nivel: int) -> str:
+        z = zlib.compressobj(nivel, zlib.DEFLATED, -15)
+        b64 = base64.b64encode(z.compress(datos) + z.flush()).decode("ascii")
+        return f'"    Fuente = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText(\\"{b64}\\", BinaryEncoding.Base64)'
+
+    filas = b'[["SOAT","12"],["Vida","7"],["Vida","7"],["Vida","7"]]'
+    rapido, fuerte = linea(filas, 0), linea(filas, 9)            # 0: bloques sin comprimir
+    assert rapido != fuerte                                   # bytes distintos, mismos datos
+    assert ex.iguales("Lulo_Impacto.SemanticModel/model.bim", rapido, fuerte)
+    assert not ex.iguales("Lulo_Impacto.SemanticModel/model.bim", fuerte, linea(b'[["SOAT","13"]]', 9))
+    assert not ex.iguales("tablas/curva.csv", rapido, fuerte)  # solo model.bim lleva datos comprimidos
 
 
 def test_meta_points_to_this_base_and_keeps_the_prototype_label():

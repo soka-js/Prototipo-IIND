@@ -30,12 +30,15 @@ el registro del piloto real tendrá esas mismas columnas, y con él se entrena e
 from __future__ import annotations
 
 import argparse
+import base64
 import csv
 import hashlib
 import io
 import json
 import math
+import re
 import sys
+import zlib
 from collections import Counter, defaultdict
 from datetime import date, timedelta
 from fnmatch import fnmatch
@@ -559,6 +562,26 @@ def archivos(verbose: bool = True) -> dict[str, str]:
             | {"vista_previa.html": powerbi_vista.html(chicas, notas), WEB: powerbi_web.html(chicas, notas)})
 
 
+_DATOS_M = re.compile(r'Binary\.FromText\(\\"([A-Za-z0-9+/=]*)\\"')
+
+
+def iguales(nombre: str, disco: str, nuevo: str) -> bool:
+    """Si lo que está en disco es lo que se genera hoy. En model.bim los datos van comprimidos con deflate, y otra
+    implementación de zlib (por ejemplo zlib-ng) comprime los mismos datos con otros bytes: ahí se comparan
+    descomprimidos, para que --check no falle en un computador con otra zlib cuando los datos son los mismos."""
+    if disco == nuevo:
+        return True
+    if not nombre.endswith("model.bim"):
+        return False
+
+    def abrir(texto: str) -> str:
+        return _DATOS_M.sub(lambda m: zlib.decompress(base64.b64decode(m.group(1)), -15).decode("utf-8"), texto)
+    try:
+        return abrir(disco) == abrir(nuevo)
+    except (ValueError, zlib.error):
+        return False
+
+
 def en_disco() -> set[str]:
     """Archivos de powerbi/ con forma de generados: los CSV, el proyecto, las medidas, el tema y la vista previa.
     Nunca la guía, los casos, la caché local de Power BI ni un .pbix guardado por alguien."""
@@ -577,7 +600,7 @@ def main():
     todo = archivos()
     if a.check:
         malos = [n for n, t in todo.items()
-                 if not (POWERBI / n).exists() or (POWERBI / n).read_text(encoding="utf-8") != t]
+                 if not (POWERBI / n).exists() or not iguales(n, (POWERBI / n).read_text(encoding="utf-8"), t)]
         sobran = sorted(en_disco() - set(todo))
         if malos or sobran:
             print(f"powerbi/ no coincide con lo que se genera hoy: {malos + sobran}", file=sys.stderr)
@@ -590,6 +613,8 @@ def main():
         if not any(d.iterdir()):
             d.rmdir()
     for n, t in todo.items():
+        if (POWERBI / n).exists() and iguales(n, (POWERBI / n).read_text(encoding="utf-8"), t):
+            continue                                  # mismos datos: no se reescribe por los bytes de otra zlib
         (POWERBI / n).parent.mkdir(parents=True, exist_ok=True)
         (POWERBI / n).write_text(t, encoding="utf-8")
     h = hashlib.sha256("".join(todo[n] for n in sorted(todo)).encode()).hexdigest()[:12]

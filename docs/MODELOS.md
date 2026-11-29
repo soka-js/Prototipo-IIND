@@ -202,7 +202,7 @@ M5 solo mira la nómina. La pregunta del proyecto es otra: si el cliente compra 
 pip install -r requirements-dev.txt          # scikit-learn 1.8.0 y numpy 2.4.6 (solo desarrollo)
 python scripts/train_models.py               # entrena y escribe lulo_app/ml/modelos.json (≈ 45 s)
 python scripts/train_models.py --check       # verifica que el JSON del repo coincide
-python -m pytest                             # 72 pruebas
+python -m pytest                             # 0 fallas
 python -m lulo_app.core backtest             # 0 violaciones
 ```
 
