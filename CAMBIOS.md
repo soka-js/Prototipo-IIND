@@ -17,6 +17,27 @@ Todo cambio al repositorio se anota aquí, el más reciente arriba. Es obligator
 
 ---
 
+## 2026-11-29 · Claude con SOKA · rama feat/claude-entrega-final · commit de esta entrada · Revisión para la entrega final
+- Qué cambió:
+  - `scripts/exportar_powerbi.py --check` y `test_export_is_reproducible` comparan los datos de `model.bim` descomprimidos. Al regenerar, `model.bim` no se reescribe si los datos son los mismos. Nueva función `iguales()` y una prueba que la cubre.
+  - `docs/MODELOS.md`: el comentario «72 pruebas» (de octubre) pasa a «0 fallas», para que no vuelva a quedar viejo.
+  - `powerbi/GUIA.md`: la nota decía que el proyecto no se había abierto en Power BI Desktop; se abrió el 2026-10-31.
+- Por qué:
+  - Al revisar los entregables finales en un computador nuevo (Python 3.13 con zlib-ng), `--check` y la prueba fallaban en `model.bim`.
+  - Los datos eran idénticos: otra implementación de zlib comprime lo mismo con otros bytes. Le podía pasar igual a Lulo o a un compañero, sin que nada estuviera mal.
+  - Los dos textos estaban desactualizados.
+- Archivos: `scripts/exportar_powerbi.py`, `tests/test_powerbi.py`, `docs/MODELOS.md`, `powerbi/GUIA.md`, `CAMBIOS.md`. No cambia ningún archivo generado ni ninguna cifra.
+- Cómo se verificó: antes del arreglo, en ese computador, `--check` decía «no coincide: ['Lulo_Impacto.SemanticModel/model.bim']». Al descomprimir las 10 tablas, los datos eran idénticos y el resto del archivo también. Salida real después:
+    ```
+    $ python -m pytest
+    126 passed in 111.32s (0:01:51)
+    $ python scripts/exportar_powerbi.py --check
+    powerbi/ coincide (41 archivos)
+    ```
+- Consultado con SOKA: no aplica (corrección de un error y de documentación, sección 2); pasa a `main` solo con su aprobación del pull request.
+- Cifras nuevas y su origen: ninguna.
+- Modelo de Claude usado: claude-opus-5-5
+
 ## 2026-10-31 · Claude con SOKA · rama feat/claude-dashboard-impacto · commit de esta entrada · E14: el dashboard en un enlace para el cliente (/dashboard)
 - Qué cambió: el dashboard de impacto queda también en **https://prototipo-iind.vercel.app/dashboard**, como una página del prototipo. El cliente lo abre como el prototipo, en el navegador o el celular, sin Power BI y sin cargar datos.
   - Las mismas 3 páginas (Impacto · Qué y a quién · Bajo control), el mismo selector de escenario y las mismas cifras que el `.pbip`. Las cifras salen de `powerbi_vista.cifras()`, con las mismas definiciones que las medidas DAX; la página solo las dibuja.
