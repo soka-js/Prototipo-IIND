@@ -34,7 +34,7 @@ Todo cambio al repositorio se anota aquí, el más reciente arriba. Es obligator
     $ python scripts/exportar_powerbi.py --check
     powerbi/ coincide (41 archivos)
     ```
-- Consultado con SOKA: no aplica (corrección de un error y de documentación, sección 2); pasa a `main` solo con su aprobación del pull request.
+- Consultado con SOKA: no aplica (corrección de un error y de documentación, sección 2). SOKA aprobó pasarlo a `main` el 2026-11-29 («Sí, pásalo tú»).
 - Cifras nuevas y su origen: ninguna.
 - Modelo de Claude usado: claude-opus-5-5
 
